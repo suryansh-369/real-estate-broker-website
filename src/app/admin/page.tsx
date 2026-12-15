@@ -1,0 +1,63 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import { Bell, Building2, ChevronDown, ChevronRight, CircleHelp, LayoutDashboard, Menu, MessageSquareText, MoreHorizontal, Plus, Search, Settings2, SlidersHorizontal, Sparkles, Users, X } from 'lucide-react'
+import { properties as demoProperties } from '@/lib/properties'
+
+type Lead={name:string;initials:string;property:string;date:string;status:string;phone:string;email:string;accent:string}
+const initialLeads:Lead[]=[
+ {name:'Ananya Mehta',initials:'AM',property:'The Willow House',date:'Today, 10:42 am',status:'New',phone:'+91 98765 43210',email:'ananya.m@example.com',accent:'rose'},
+ {name:'Rohan Kapoor',initials:'RK',property:'Lakeview Residences',date:'Today, 9:18 am',status:'Site Visit Scheduled',phone:'+91 99887 76655',email:'rohan.k@example.com',accent:'blue'},
+ {name:'Priya Nair',initials:'PN',property:'Garden House at Olive',date:'Yesterday',status:'Contacted',phone:'+91 98450 12345',email:'priya.n@example.com',accent:'sage'},
+ {name:'Arjun Rao',initials:'AR',property:'Stone Pavilion',date:'Yesterday',status:'Interested',phone:'+91 99001 44332',email:'arjun.r@example.com',accent:'gold'},
+ {name:'Sana Iyer',initials:'SI',property:'Parkline Apartment',date:'12 Dec 2026',status:'New',phone:'+91 98123 90876',email:'sana.i@example.com',accent:'lilac'}
+]
+const statuses=['New','Contacted','Interested','Site Visit Scheduled','Negotiation','Converted','Not Interested']
+const statusClass=(s:string)=>s.toLowerCase().replaceAll(' ','-')
+
+export default function AdminPage(){
+ const [leads,setLeads]=useState(initialLeads)
+ const [query,setQuery]=useState('')
+ const [status,setStatus]=useState('All enquiries')
+ const [selected,setSelected]=useState<Lead|null>(null)
+ const [mobileNav,setMobileNav]=useState(false)
+ const [propertyItems,setPropertyItems]=useState(demoProperties)
+ useEffect(()=>{try{const saved=localStorage.getItem('aster-admin-properties');if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))setPropertyItems(parsed)}}catch{}},[])
+ const filtered=leads.filter(l=>(status==='All enquiries'||l.status===status)&&`${l.name} ${l.property}`.toLowerCase().includes(query.toLowerCase()))
+ const updateStatus=(lead:Lead,value:string)=>{setLeads(prev=>prev.map(x=>x===lead?{...x,status:value}:x));setSelected({...lead,status:value})}
+ const available=propertyItems.filter(p=>p.listing==='Buy'&&(p.status||'Available')==='Available').length
+ return <div className="admin-shell">
+  <aside className={`admin-sidebar ${mobileNav?'is-open':''}`}>
+   <Link href="/" className="admin-brand"><span className="brand-mark">a.</span><span>ASTER<small>PROPERTY ADVISORS</small></span></Link>
+   <div className="workspace-label">WORKSPACE <ChevronDown size={13}/></div>
+   <nav className="admin-nav">
+    <Link className="active" href="/admin"><LayoutDashboard size={17}/> Overview</Link>
+    <Link href="/admin/properties"><Building2 size={17}/> Properties <span className="nav-count">{propertyItems.length}</span></Link>
+    <a href="#enquiries" onClick={()=>setMobileNav(false)}><MessageSquareText size={17}/> Enquiries <span className="nav-count new-count">2</span></a>
+    <a href="#clients"><Users size={17}/> Contacts</a>
+   </nav>
+   <div className="sidebar-bottom"><a href="#settings"><Settings2 size={17}/> Settings</a><a href="#help"><CircleHelp size={17}/> Help & support</a><div className="admin-profile"><span className="profile-avatar">AS</span><span><strong>Aria Shah</strong><small>Property advisor</small></span><MoreHorizontal size={18}/></div></div>
+  </aside>
+  {mobileNav&&<button className="mobile-scrim" aria-label="Close menu" onClick={()=>setMobileNav(false)}><X/></button>}
+  <main className="admin-main">
+   <header className="admin-topbar"><button className="admin-mobile-trigger" onClick={()=>setMobileNav(!mobileNav)} aria-label="Open menu"><Menu/></button><div className="admin-crumb">Workspace <ChevronRight size={14}/> <strong>Overview</strong></div><div className="admin-top-actions"><span className="today-label">Monday, 15 December 2026</span><button className="icon-button" aria-label="Notifications"><Bell size={17}/><i/></button><span className="top-avatar">AS</span></div></header>
+   <div className="admin-content">
+    <div className="admin-welcome"><div><p className="admin-kicker"><Sparkles size={14}/> YOUR PROPERTY DESK</p><h1>Good morning, Aria <span>✳</span></h1><p>Here’s what’s happening across your portfolio today.</p></div><Link href="/admin/properties?action=new" className="admin-primary"><Plus size={16}/> Add new property</Link></div>
+    <div className="stats-grid">
+     <article className="stat-card"><div className="stat-top"><span>Total properties</span><Building2 size={16}/></div><div className="stat-value">{propertyItems.length}<small className="stat-change">Portfolio total</small></div><div className="stat-foot"><span className="mini-bars"><i/><i/><i/><i/><i/><i/><i/></span><span>Across your portfolio</span></div></article>
+     <article className="stat-card"><div className="stat-top"><span>Available homes</span><span className="stat-dot green"/></div><div className="stat-value">{available}<small className="stat-unit">for sale</small></div><div className="stat-foot"><span className="stat-link">View properties <ChevronRight size={13}/></span><span>Ready to enquire</span></div></article>
+     <article className="stat-card"><div className="stat-top"><span>Under offer</span><span className="stat-dot amber"/></div><div className="stat-value">1<small className="stat-unit">in negotiation</small></div><div className="stat-foot"><span className="stat-link">Review deal <ChevronRight size={13}/></span><span>Moving forward</span></div></article>
+     <article className="stat-card highlight-stat"><div className="stat-top"><span>New enquiries</span><MessageSquareText size={16}/></div><div className="stat-value">{leads.filter(l=>l.status==='New').length}<small className="stat-change">Needs your attention</small></div><div className="stat-foot"><a href="#enquiries" className="stat-link">Open inbox <ChevronRight size={13}/></a><span>Since your last visit</span></div></article>
+    </div>
+    <div className="admin-panels">
+     <section className="admin-panel portfolio-panel"><div className="panel-heading"><div><p className="admin-kicker">YOUR PORTFOLIO</p><h2>Property snapshot</h2></div><Link href="/admin/properties" className="panel-action">Manage properties <ChevronRight size={14}/></Link></div><div className="portfolio-hero"><div><span className="portfolio-badge">LIVE PORTFOLIO</span><h3>Thoughtful homes.<br/>Good moves.</h3><p>A quick look at the homes you’re representing.</p></div><div className="portfolio-graphic"><span>{String(propertyItems.length).padStart(2,'0')}</span><small>CURATED<br/>HOMES</small><div className="orb orb-one"/><div className="orb orb-two"/></div></div><div className="portfolio-rows"><div className="portfolio-row"><span className="row-icon available-icon"><Building2 size={16}/></span><span><strong>Available</strong><small>Open for enquiries</small></span><b>{available}</b><ChevronRight size={15}/></div><div className="portfolio-row"><span className="row-icon rent-icon"><Building2 size={16}/></span><span><strong>For rent</strong><small>Currently listed</small></span><b>{propertyItems.filter(p=>p.listing==='Rent').length}</b><ChevronRight size={15}/></div><div className="portfolio-row"><span className="row-icon featured-icon"><Sparkles size={16}/></span><span><strong>Featured</strong><small>Highlighted on your site</small></span><b>{propertyItems.filter(p=>p.tag==='Featured').length}</b><ChevronRight size={15}/></div></div></section>
+     <section className="admin-panel activity-panel"><div className="panel-heading"><div><p className="admin-kicker">THE LATEST</p><h2>Activity</h2></div><button className="quiet-icon" aria-label="Activity options"><MoreHorizontal size={18}/></button></div><div className="activity-list"><div className="activity-item"><span className="activity-avatar rose">AM</span><div><p><strong>Ananya Mehta</strong> enquired about <b>The Willow House</b></p><small>New enquiry · 18 min ago</small></div></div><div className="activity-item"><span className="activity-avatar blue">RK</span><div><p><strong>Rohan Kapoor</strong> booked a viewing</p><small>Lakeview Residences · 1 hr ago</small></div></div><div className="activity-item"><span className="activity-avatar sage">PN</span><div><p>You updated <b>Garden House at Olive</b></p><small>Price updated · Yesterday</small></div></div><div className="activity-item"><span className="activity-avatar gold">✦</span><div><p><b>Stone Pavilion</b> was added to your portfolio</p><small>New listing · 2 days ago</small></div></div></div><a className="activity-footer" href="#enquiries">See all activity <ChevronRight size={14}/></a></section>
+    </div>
+    <section className="admin-panel enquiries-panel" id="enquiries"><div className="panel-heading enquiries-heading"><div><p className="admin-kicker">KEEP THE CONVERSATION MOVING</p><h2>Enquiries <span className="inline-count">{leads.length}</span></h2></div><button className="panel-action">View all enquiries <ChevronRight size={14}/></button></div><div className="table-toolbar"><label className="table-search"><Search size={15}/><input aria-label="Search enquiries" placeholder="Search people or properties" value={query} onChange={e=>setQuery(e.target.value)}/></label><div className="table-controls"><select aria-label="Filter by status" value={status} onChange={e=>setStatus(e.target.value)}><option>All enquiries</option>{statuses.map(s=><option key={s}>{s}</option>)}</select><button className="filter-button"><SlidersHorizontal size={15}/> Filter</button></div></div><div className="enquiries-table-wrap"><table className="enquiries-table"><thead><tr><th>CONTACT</th><th>PROPERTY</th><th>RECEIVED</th><th>STATUS</th><th></th></tr></thead><tbody>{filtered.map((lead,i)=><tr key={lead.email} onClick={()=>setSelected(lead)}><td><div className="contact-cell"><span className={`contact-avatar ${lead.accent}`}>{lead.initials}</span><span><strong>{lead.name}</strong><small>{lead.email}</small></span></div></td><td><span className="lead-property">{lead.property}</span></td><td><span className="lead-date">{lead.date}</span></td><td><span className={`status-pill ${statusClass(lead.status)}`}><i/>{lead.status}</span></td><td><button className="row-menu" aria-label={`Options for ${lead.name}`} onClick={e=>{e.stopPropagation();setSelected(lead)}}><MoreHorizontal size={17}/></button></td></tr>)}</tbody></table>{filtered.length===0&&<div className="empty-leads">No enquiries match your search.</div>}</div><div className="table-bottom"><span>Showing {filtered.length} of {leads.length} enquiries</span><button onClick={()=>setStatus('All enquiries')}>View inbox <ChevronRight size={14}/></button></div></section>
+    <footer className="admin-footer"><span>ASTER PROPERTY ADVISORS <span>·</span> BROKER WORKSPACE</span><span>Made for the moves that matter.</span></footer>
+   </div>
+  </main>
+  {selected&&<div className="drawer-overlay" onClick={()=>setSelected(null)}><aside className="lead-drawer" onClick={e=>e.stopPropagation()}><div className="drawer-top"><span className="admin-kicker">ENQUIRY DETAILS</span><button className="quiet-icon" onClick={()=>setSelected(null)} aria-label="Close details"><X size={18}/></button></div><div className="drawer-person"><span className={`contact-avatar large ${selected.accent}`}>{selected.initials}</span><h2>{selected.name}</h2><p>{selected.email}</p><a href={`tel:${selected.phone.replaceAll(' ','')}`}>{selected.phone}</a></div><div className="drawer-section"><span className="admin-kicker">INTERESTED IN</span><strong>{selected.property}</strong><small>Received {selected.date}</small></div><div className="drawer-section"><label className="admin-kicker" htmlFor="lead-status">ENQUIRY STATUS</label><select id="lead-status" value={selected.status} onChange={e=>updateStatus(selected,e.target.value)}>{statuses.map(s=><option key={s}>{s}</option>)}</select></div><div className="drawer-section"><label className="admin-kicker" htmlFor="private-note">PRIVATE NOTE</label><textarea id="private-note" placeholder="Add a note for yourself…"/><small>Only visible in your broker workspace.</small></div><div className="drawer-actions"><a className="admin-primary" href={`tel:${selected.phone.replaceAll(' ','')}`}>Call {selected.name.split(' ')[0]}</a><a className="drawer-whatsapp" href={`https://wa.me/${selected.phone.replaceAll(/\D/g,'')}`} target="_blank" rel="noreferrer">WhatsApp</a></div></aside></div>}
+ </div>
+}
