@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Property search, listing filters, sorting and property detail routes use sample data in `src/lib/properties.ts`. Customer enquiries are saved through `/api/enquiries` on the local server and appear in the admin inbox.
+Open [http://localhost:3000](http://localhost:3000). Browse fifteen sample listings in `src/lib/properties.ts`, filter and sort the collection, compare three or four similar listings at `/compare`, and estimate purchase EMIs from any for-sale property page. Customer enquiries are saved through `/api/enquiries` on the local server and appear in the admin inbox.
 
 ## Planned backend configuration
 
@@ -27,8 +27,10 @@ The next integration phase will use `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUP
 ## Current routes
 
 - `/` — marketing homepage and property search
-- `/properties` — searchable and filterable listing collection
+- `/properties` — searchable and filterable collection of fifteen sample properties
 - `/properties/[slug]` — property details and enquiry form
+- `/compare` — side-by-side comparison for up to four properties
+- `/properties/[slug]#emi` — purchase EMI estimate for for-sale properties
 - `/admin` — broker dashboard preview
 - `/admin/properties` — add and edit property listings
 

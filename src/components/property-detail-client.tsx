@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, Bath, BedDouble, ExternalLink, MapPin, Maximize2 } from 'lucide-react'
 import { EnquiryForm } from '@/components/enquiry-form'
+import { EmiCalculator } from '@/components/emi-calculator'
 import { Header } from '@/components/header'
 import { properties as demoProperties, money, propertyImageUrl } from '@/lib/properties'
 
@@ -63,6 +64,7 @@ export function PropertyDetailClient({ slug }: { slug: string }) {
             </div>
             <h2>About this home</h2>
             <p className="detail-copy">{property.description}</p>
+            {property.listing === 'Buy' && <div id="emi" className="detail-emi"><EmiCalculator price={property.price}/></div>}
             <h2>What you’ll love</h2>
             <div className="amenities">{property.amenities.map((item) => <span key={item}>{item}</span>)}</div>
             {property.features?.length ? (
