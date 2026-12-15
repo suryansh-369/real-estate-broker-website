@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { Bell, Building2, ChevronDown, ChevronRight, CircleHelp, LayoutDashboard, Menu, MessageSquareText, MoreHorizontal, Plus, Search, Settings2, SlidersHorizontal, Sparkles, Users, X } from 'lucide-react'
 import { properties as demoProperties } from '@/lib/properties'
 
-type Lead={name:string;initials:string;property:string;date:string;status:string;phone:string;email:string;accent:string}
+type Lead={id?:string;name:string;initials:string;property:string;date:string;status:string;phone:string;email:string;accent:string;message?:string}
 const initialLeads:Lead[]=[
  {name:'Ananya Mehta',initials:'AM',property:'The Willow House',date:'Today, 10:42 am',status:'New',phone:'+91 98765 43210',email:'ananya.m@example.com',accent:'rose'},
  {name:'Rohan Kapoor',initials:'RK',property:'Lakeview Residences',date:'Today, 9:18 am',status:'Site Visit Scheduled',phone:'+91 99887 76655',email:'rohan.k@example.com',accent:'blue'},
@@ -23,9 +23,10 @@ export default function AdminPage(){
  const [selected,setSelected]=useState<Lead|null>(null)
  const [mobileNav,setMobileNav]=useState(false)
  const [propertyItems,setPropertyItems]=useState(demoProperties)
+ useEffect(()=>{let active=true;fetch('/api/enquiries').then(r=>r.ok?r.json():[]).then((items: Array<{id:string;name:string;property:string;date?:string;createdAt:string;status:string;phone:string;email:string;message:string}>)=>{if(!active||!Array.isArray(items))return;const incoming:Lead[]=items.map(item=>({id:item.id,name:item.name,initials:item.name.split(/\s+/).map(part=>part[0]).join('').slice(0,2).toUpperCase(),property:item.property,date:new Date(item.createdAt).toLocaleString(),status:item.status,phone:item.phone,email:item.email,accent:'rose',message:item.message}));setLeads([...incoming,...initialLeads])}).catch(()=>{});return()=>{active=false}},[])
  useEffect(()=>{try{const saved=localStorage.getItem('aster-admin-properties');if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))setPropertyItems(parsed)}}catch{}},[])
  const filtered=leads.filter(l=>(status==='All enquiries'||l.status===status)&&`${l.name} ${l.property}`.toLowerCase().includes(query.toLowerCase()))
- const updateStatus=(lead:Lead,value:string)=>{setLeads(prev=>prev.map(x=>x===lead?{...x,status:value}:x));setSelected({...lead,status:value})}
+ const updateStatus=(lead:Lead,value:string)=>{setLeads(prev=>prev.map(x=>x===lead?{...x,status:value}:x));setSelected({...lead,status:value});if(lead.id)fetch('/api/enquiries',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:lead.id,status:value})}).catch(()=>{})}
  const available=propertyItems.filter(p=>p.listing==='Buy'&&(p.status||'Available')==='Available').length
  return <div className="admin-shell">
   <aside className={`admin-sidebar ${mobileNav?'is-open':''}`}>
